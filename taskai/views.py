@@ -79,13 +79,13 @@ def view_lists(
         display_string = _wrap_string(display_string, "[strike]", "[/strike]", condition=item.completed)
         return display_string
 
-    def _print_item(item: TodoItem, level: int, prefix=""):
+    def _print_item(item: TodoItem, level: int, prefix="", end="\n"):
         if not show_done and item.completed:
             return
         
         display_string = _render_display_string(item)
         indent = "\t" * level
-        print(indent + prefix + display_string)
+        print(indent + prefix + display_string, end=end)
 
     def _recursive_print(item_id: int, level: int):
 
@@ -104,7 +104,10 @@ def view_lists(
         except DatabaseError:
             return
 
-        _print_item(item, level)
+        if item.next_chain_id is not None:
+        	_print_item(item, level, end="")
+        else:
+            _print_item(item, level)
 
 
         for linked_id in item.linked_ids:
@@ -120,8 +123,8 @@ def view_lists(
             _recursive_print(child_id, level+1)
 
         if item.next_chain_id is not None:
-            print("\t" * level + "    \u2193")
-            _recursive_print(item.next_chain_id, level)
+            print(" \u2192", end="")
+            _recursive_print(item.next_chain_id, 0)
 
     already_seen = set()
     for root in roots:
